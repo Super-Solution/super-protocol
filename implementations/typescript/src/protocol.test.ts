@@ -81,6 +81,16 @@ describe("chat plugin", () => {
   it("flags a missing card kind and a missing mount", () => {
     expect(validateChatPlugin({ manifest }).map((i) => i.message)).toEqual([`plugin does not define card kind "${EDITOR_CARD_KIND}"`, `plugin has no mount for card kind "${EDITOR_CARD_KIND}"`]);
   });
+  it("does not throw on lists that are not lists or entries that are not objects", () => {
+    const toolManifest = { ...manifest, capabilities: [{ id: "x.t", surface: "tool" as const, toolName: "t" }] };
+    const hostile = (extra: object) => ({ manifest: toolManifest, ...extra }) as unknown as ChatPlugin;
+    const missing = [`plugin does not define tool "t"`];
+    expect(validateChatPlugin(hostile({ tools: [null, 5, "x", []] })).map((i) => i.message)).toEqual(missing);
+    expect(validateChatPlugin(hostile({ tools: {} })).map((i) => i.message)).toEqual(missing);
+    expect(validateChatPlugin(hostile({ tools: "abc", cardKinds: null })).map((i) => i.message)).toEqual(missing);
+    expect(validateChatPlugin({ ...plugin, cardKinds: [null, editorCardKind, 3] as never })).toEqual([]);
+    expect(validateChatPlugin(hostile({ tools: [null, { name: "t", authority: "bogus" }] })).map((i) => i.path)).toEqual(["tools[1].authority"]);
+  });
   it("accepts a panel capability that names a card kind it mounts", () => {
     const m = { ...manifest, capabilities: [...manifest.capabilities, { id: "editor.panel", surface: "panel" as const, cardKind: EDITOR_CARD_KIND }] };
     expect(validateChatPlugin({ ...plugin, manifest: m })).toEqual([]);
