@@ -7,8 +7,9 @@
 //! contract.
 //!
 //! Known limits of the match with JavaScript, all outside the conformance data: integers beyond 2^53 are kept
-//! exactly here and rounded there, nesting deeper than 128 levels is refused by `serde_json`, and an error message
-//! never splits a surrogate pair (JavaScript would cut inside one).
+//! exactly here and rounded there, a number beyond the range of a double (`1e525`) is refused by `serde_json` where
+//! JavaScript reads it as `Infinity` and writes it back as `null`, nesting deeper than 128 levels is refused by
+//! `serde_json`, and an error message never splits a surrogate pair (JavaScript would cut inside one).
 
 use serde_json::{json, Map, Value};
 
