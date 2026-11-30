@@ -24,11 +24,12 @@ type Frame struct {
 // Parser is an incremental SSE parser, ported from `parseSSE` in implementations/typescript/src/router.ts. Feed raw bytes
 // as they arrive; frames come back as soon as their blank line does. It copes with any chunk
 // boundary (including inside a multi-byte character) and with LF or CRLF line ends. The pending
-// text is limited to MaxFrameBytes UTF-16 code units, like the reference. Invalid UTF-8 is replaced
-// run by run, which differs from the WHATWG decoder for some malformed input. It never logs content.
+// text is limited to MaxFrameBytes UTF-16 code units, like the reference. Invalid UTF-8 is replaced as the
+// WHATWG decoder does (one U+FFFD per maximal ill-formed subsequence). It never logs content.
 type Parser struct {
 	maxUnits int
 	partial  []byte // an incomplete UTF-8 sequence waiting for its next bytes
+	started  bool   // the first decoded text has arrived: only that one may start with a byte order mark
 	buffer   string
 	units    int // UTF-16 length of buffer
 	scanFrom int // nothing before this offset can start a frame end
@@ -77,7 +78,12 @@ func (p *Parser) Finish() ([]Frame, error) {
 }
 
 func (p *Parser) append(text string) {
-	text = strings.ToValidUTF8(text, "�")
+	text = decodeWHATWG(text)
+	if !p.started && text != "" {
+		// TextDecoder drops a byte order mark at the start of the stream (and only there).
+		p.started = true
+		text = strings.TrimPrefix(text, "\ufeff")
+	}
 	p.buffer += text
 	for _, r := range text {
 		if r >= 0x10000 {
@@ -86,6 +92,65 @@ func (p *Parser) append(text string) {
 			p.units++
 		}
 	}
+}
+
+// decodeWHATWG replaces invalid UTF-8 as TextDecoder does: one U+FFFD for each maximal ill-formed subsequence, a lead
+// byte plus the continuation bytes that could still have completed it. strings.ToValidUTF8 would give one per run.
+func decodeWHATWG(s string) string {
+	if utf8.ValidString(s) {
+		return s
+	}
+	var b strings.Builder
+	b.Grow(len(s))
+	for i := 0; i < len(s); {
+		if s[i] < utf8.RuneSelf {
+			b.WriteByte(s[i])
+			i++
+			continue
+		}
+		if r, n := utf8.DecodeRuneInString(s[i:]); r != utf8.RuneError || n > 1 {
+			b.WriteString(s[i : i+n])
+			i += n
+			continue
+		}
+		b.WriteRune(utf8.RuneError)
+		i += illFormedLength(s[i:])
+	}
+	return b.String()
+}
+
+// illFormedLength is the length of the maximal subpart of an ill-formed sequence at the start of s (at least 1).
+func illFormedLength(s string) int {
+	lo, hi := byte(0x80), byte(0xbf) // the range the second byte may take
+	need := 0
+	switch b := s[0]; {
+	case b >= 0xc2 && b <= 0xdf:
+		need = 1
+	case b >= 0xe0 && b <= 0xef:
+		need = 2
+		if b == 0xe0 {
+			lo = 0xa0
+		} else if b == 0xed {
+			hi = 0x9f
+		}
+	case b >= 0xf0 && b <= 0xf4:
+		need = 3
+		if b == 0xf0 {
+			lo = 0x90
+		} else if b == 0xf4 {
+			hi = 0x8f
+		}
+	default:
+		return 1
+	}
+	n := 1
+	for ; n <= need && n < len(s); n++ {
+		if s[n] < lo || s[n] > hi {
+			break
+		}
+		lo, hi = 0x80, 0xbf
+	}
+	return n
 }
 
 func (p *Parser) drain() ([]Frame, error) {

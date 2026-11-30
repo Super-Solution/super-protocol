@@ -53,15 +53,24 @@ class SSEParser:
         self._max = max_frame_bytes
         self._decoder = codecs.getincrementaldecoder("utf-8")(errors="replace")
         self._buffer = ""
+        self._started = False  # the first decoded text has arrived: only that one may start with a byte order mark
+
+    def _decode(self, chunk: bytes, final: bool) -> str:
+        text = self._decoder.decode(chunk, final=final)
+        if text and not self._started:
+            # TextDecoder drops a byte order mark at the start of the stream (and only there).
+            self._started = True
+            text = text.removeprefix("\ufeff")
+        return text
 
     def feed(self, chunk: bytes) -> list[Frame]:
         """Add bytes; return the frames they completed. Raises StreamFrameTooLarge."""
-        self._buffer += self._decoder.decode(chunk, final=False)
+        self._buffer += self._decode(chunk, False)
         return self._drain()
 
     def finish(self) -> list[Frame]:
         """Flush the decoder at end of stream. A frame without its blank line is dropped."""
-        self._buffer += self._decoder.decode(b"", final=True)
+        self._buffer += self._decode(b"", True)
         return self._drain()
 
     def _drain(self) -> list[Frame]:
