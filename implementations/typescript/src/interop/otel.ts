@@ -129,7 +129,7 @@ const FINISH_REASON: Readonly<Partial<Record<RunFinishReason, string>>> = {
  * a value that is not a finish reason: a reason the run did not know is not made up on the other side.
  */
 export function finishReasonAttributes(reason: unknown): GenAiAttributes {
-  const word = FINISH_REASON[reason as RunFinishReason];
+  const word = typeof reason === "string" && Object.hasOwn(FINISH_REASON, reason) ? FINISH_REASON[reason as RunFinishReason] : undefined;
   return word === undefined ? {} : { [GEN_AI.finishReasons]: [word] };
 }
 

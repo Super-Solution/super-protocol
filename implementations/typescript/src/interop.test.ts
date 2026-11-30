@@ -183,3 +183,17 @@ describe("OpenTelemetry interop", () => {
     expect(otel.usageAttributes({}, { input: "includes-cached", output: "includes-reasoning" })).toEqual({});
   });
 });
+
+describe("a name from the wire is never an Object.prototype member", () => {
+  const names = ["constructor", "__proto__", "toString", "hasOwnProperty"];
+  it("AI SDK: a finish reason or part type of that name is unknown, not a function", () => {
+    for (const name of names) {
+      const events = aiSdk.decode([{ type: "start", messageId: "m" }, { type: "finish", finishReason: name }] as never);
+      expect(events.at(-1)).toMatchObject({ type: "run-finish", finishReason: "unknown" });
+      expect(() => aiSdk.encode([{ type: "message", parts: [{ type: name }] }] as never)).not.toThrow();
+    }
+  });
+  it("OpenTelemetry: a finish reason of that name writes nothing", () => {
+    for (const name of names) expect(otel.finishReasonAttributes(name)).toEqual({});
+  });
+});
