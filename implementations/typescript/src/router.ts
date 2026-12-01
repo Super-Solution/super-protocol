@@ -131,27 +131,48 @@ export async function collectText(events: AsyncIterable<StreamEvent>): Promise<s
   return text;
 }
 
-/** Parses SSE across arbitrary chunk and CRLF boundaries. Never logs content. */
+/**
+ * Parses SSE across arbitrary chunk and CRLF boundaries. Never logs content.
+ *
+ * Text that has no blank line yet is kept in pieces and only the newest piece (plus the three characters before it, in case the
+ * blank line is split across chunks) is searched, so a long frame that arrives a few bytes at a time costs one pass over it, not
+ * one copy of everything so far per chunk.
+ */
 export async function* parseSSE(body: ReadableStream<Uint8Array>, maxFrameBytes = 2_000_000): AsyncGenerator<{ event: string; data: string }> {
   const reader = body.getReader();
   const decoder = new TextDecoder();
-  let buffer = "";
+  const blank = /\r?\n\r?\n/;
+  let pieces: string[] = [];
+  let size = 0;
+  let tail = "";
   try {
     while (true) {
       const { done, value } = await reader.read();
-      buffer += decoder.decode(value, { stream: !done });
-      if (buffer.length > maxFrameBytes) throw new GatewayError("stream_frame_too_large");
-      let match: RegExpExecArray | null;
-      while ((match = /\r?\n\r?\n/.exec(buffer))) {
-        const frame = buffer.slice(0, match.index);
-        buffer = buffer.slice(match.index + match[0].length);
-        let event = "message";
-        const data: string[] = [];
-        for (const line of frame.split(/\r?\n/)) {
-          if (line.startsWith("event:")) event = line.slice(6).trim();
-          if (line.startsWith("data:")) data.push(line.slice(5).replace(/^ /, ""));
+      const text = decoder.decode(value, { stream: !done });
+      size += text.length;
+      if (size > maxFrameBytes) throw new GatewayError("stream_frame_too_large");
+      const window = tail + text;
+      if (blank.test(window)) {
+        let buffer = pieces.join("") + text;
+        let match: RegExpExecArray | null;
+        while ((match = blank.exec(buffer))) {
+          const frame = buffer.slice(0, match.index);
+          buffer = buffer.slice(match.index + match[0].length);
+          let event = "message";
+          const data: string[] = [];
+          for (const line of frame.split(/\r?\n/)) {
+            if (line.startsWith("event:")) event = line.slice(6).trim();
+            if (line.startsWith("data:")) data.push(line.slice(5).replace(/^ /, ""));
+          }
+          if (data.length) yield { event, data: data.join("\n") };
         }
-        if (data.length) yield { event, data: data.join("\n") };
+        pieces = [buffer];
+        size = buffer.length;
+        tail = buffer.slice(-3);
+      } else {
+        pieces.push(text);
+        if (pieces.length > 4096) pieces = [pieces.join("")];
+        tail = window.slice(-3);
       }
       if (done) break;
     }

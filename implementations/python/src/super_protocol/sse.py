@@ -49,10 +49,16 @@ def _parse_frame(frame: str) -> Frame | None:
 
 
 class SSEParser:
+    """Text with no blank line yet is kept in pieces and only the newest piece is searched, plus the three
+    characters before it (a blank line may be split across chunks): a long frame that arrives in small chunks costs
+    one pass over it, not one copy and one search of everything so far per chunk."""
+
     def __init__(self, max_frame_bytes: int = DEFAULT_MAX_FRAME_BYTES) -> None:
         self._max = max_frame_bytes
         self._decoder = codecs.getincrementaldecoder("utf-8")(errors="replace")
-        self._buffer = ""
+        self._pieces: list[str] = []
+        self._units = 0  # UTF-16 length of everything in _pieces
+        self._tail = ""  # the last three characters of the pending text
         self._started = False  # the first decoded text has arrived: only that one may start with a byte order mark
 
     def _decode(self, chunk: bytes, final: bool) -> str:
@@ -65,23 +71,33 @@ class SSEParser:
 
     def feed(self, chunk: bytes) -> list[Frame]:
         """Add bytes; return the frames they completed. Raises StreamFrameTooLarge."""
-        self._buffer += self._decode(chunk, False)
-        return self._drain()
+        return self._take(self._decode(chunk, False))
 
     def finish(self) -> list[Frame]:
         """Flush the decoder at end of stream. A frame without its blank line is dropped."""
-        self._buffer += self._decode(b"", True)
-        return self._drain()
+        return self._take(self._decode(b"", True))
 
-    def _drain(self) -> list[Frame]:
-        if _utf16_length(self._buffer) > self._max:
+    def _take(self, text: str) -> list[Frame]:
+        if text:
+            self._units += _utf16_length(text)
+        if self._units > self._max:
             raise StreamFrameTooLarge()
+        window = self._tail + text
+        if _BLANK_LINE.search(window) is None:
+            if text:
+                self._pieces.append(text)
+                if len(self._pieces) > 4096:
+                    self._pieces = ["".join(self._pieces)]
+                self._tail = window[-3:]
+            return []
         frames: list[Frame] = []
-        buffer = self._buffer
+        buffer = "".join(self._pieces) + text
         while (found := _BLANK_LINE.search(buffer)) is not None:
             frame = _parse_frame(buffer[: found.start()])
             buffer = buffer[found.end() :]
             if frame is not None:
                 frames.append(frame)
-        self._buffer = buffer
+        self._pieces = [buffer] if buffer else []
+        self._units = _utf16_length(buffer)
+        self._tail = buffer[-3:]
         return frames

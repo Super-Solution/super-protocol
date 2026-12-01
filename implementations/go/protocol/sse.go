@@ -28,11 +28,11 @@ type Frame struct {
 // WHATWG decoder does (one U+FFFD per maximal ill-formed subsequence). It never logs content.
 type Parser struct {
 	maxUnits int
-	partial  []byte // an incomplete UTF-8 sequence waiting for its next bytes
-	started  bool   // the first decoded text has arrived: only that one may start with a byte order mark
-	buffer   string
-	units    int // UTF-16 length of buffer
-	scanFrom int // nothing before this offset can start a frame end
+	partial  []byte          // an incomplete UTF-8 sequence waiting for its next bytes
+	started  bool            // the first decoded text has arrived: only that one may start with a byte order mark
+	buffer   strings.Builder // appending to a Builder is amortised; a string would copy everything pending on every chunk
+	units    int             // UTF-16 length of buffer
+	scanFrom int             // nothing before this offset can start a frame end
 }
 
 // NewParser returns a parser limited to maxFrameBytes pending UTF-16 code units; zero or less
@@ -84,7 +84,7 @@ func (p *Parser) append(text string) {
 		p.started = true
 		text = strings.TrimPrefix(text, "\ufeff")
 	}
-	p.buffer += text
+	p.buffer.WriteString(text)
 	for _, r := range text {
 		if r >= 0x10000 {
 			p.units += 2
@@ -158,7 +158,7 @@ func (p *Parser) drain() ([]Frame, error) {
 		return nil, ErrStreamFrameTooLarge
 	}
 	var frames []Frame
-	buf := p.buffer
+	buf := p.buffer.String()
 	offset := 0
 	for {
 		start, end := blankLine(buf, offset+p.scanFrom)
@@ -180,10 +180,12 @@ func (p *Parser) drain() ([]Frame, error) {
 				p.units--
 			}
 		}
-		p.buffer = buf[offset:]
+		rest := buf[offset:]
+		p.buffer.Reset()
+		p.buffer.WriteString(rest)
 	}
 	// Nothing before the last few bytes can start a frame end that is still incomplete.
-	p.scanFrom = max(len(p.buffer)-3, 0)
+	p.scanFrom = max(p.buffer.Len()-3, 0)
 	return frames, nil
 }
 
