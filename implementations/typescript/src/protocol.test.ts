@@ -81,6 +81,16 @@ describe("chat plugin", () => {
   it("flags a missing card kind and a missing mount", () => {
     expect(validateChatPlugin({ manifest }).map((i) => i.message)).toEqual([`plugin does not define card kind "${EDITOR_CARD_KIND}"`, `plugin has no mount for card kind "${EDITOR_CARD_KIND}"`]);
   });
+  it("does not throw on lists that are not lists or entries that are not objects", () => {
+    const toolManifest = { ...manifest, capabilities: [{ id: "x.t", surface: "tool" as const, toolName: "t" }] };
+    const hostile = (extra: object) => ({ manifest: toolManifest, ...extra }) as unknown as ChatPlugin;
+    const missing = [`plugin does not define tool "t"`];
+    expect(validateChatPlugin(hostile({ tools: [null, 5, "x", []] })).map((i) => i.message)).toEqual(missing);
+    expect(validateChatPlugin(hostile({ tools: {} })).map((i) => i.message)).toEqual(missing);
+    expect(validateChatPlugin(hostile({ tools: "abc", cardKinds: null })).map((i) => i.message)).toEqual(missing);
+    expect(validateChatPlugin({ ...plugin, cardKinds: [null, editorCardKind, 3] as never })).toEqual([]);
+    expect(validateChatPlugin(hostile({ tools: [null, { name: "t", authority: "bogus" }] })).map((i) => i.path)).toEqual(["tools[1].authority"]);
+  });
   it("accepts a panel capability that names a card kind it mounts", () => {
     const m = { ...manifest, capabilities: [...manifest.capabilities, { id: "editor.panel", surface: "panel" as const, cardKind: EDITOR_CARD_KIND }] };
     expect(validateChatPlugin({ ...plugin, manifest: m })).toEqual([]);
@@ -136,6 +146,26 @@ describe("router", () => {
     const frames: { event: string; data: string }[] = [];
     for await (const f of parseSSE(stream(["event: output.delta\r\ndata: {\"a\"", ":1}\r\n\r\nevent: request.completed\ndata: {}\n", "\n"]))) frames.push(f);
     expect(frames).toEqual([{ event: "output.delta", data: '{"a":1}' }, { event: "request.completed", data: "{}" }]);
+  });
+  it("reads a long frame that arrives a few bytes at a time in one pass, and finds a blank line split in any place", async () => {
+    // Searching everything pending on each chunk made 1,500,000 characters in 64-byte chunks cost half a minute.
+    const long = "data: " + "a".repeat(1_500_000) + "\n\n";
+    const pieces = Array.from({ length: Math.ceil(long.length / 64) }, (_, i) => long.slice(i * 64, i * 64 + 64));
+    const started = Date.now();
+    const frames: { event: string; data: string }[] = [];
+    for await (const f of parseSSE(stream(pieces))) frames.push(f);
+    expect(frames).toEqual([{ event: "message", data: "a".repeat(1_500_000) }]);
+    expect(Date.now() - started).toBeLessThan(1500);
+    for (const text of ["data: x\r\n\r\ndata: y\n\n", "data: x\n\ndata: y\r\n\r\n"]) {
+      for (let cut = 1; cut < text.length; cut++) {
+        const got: string[] = [];
+        for await (const f of parseSSE(stream([text.slice(0, cut), text.slice(cut)]))) got.push(f.data);
+        expect(got, `${JSON.stringify(text)} cut at ${cut}`).toEqual(["x", "y"]);
+      }
+      const bytes: string[] = [];
+      for await (const f of parseSSE(stream([...text]))) bytes.push(f.data);
+      expect(bytes).toEqual(["x", "y"]);
+    }
   });
   it("rejects oversized frames", async () => {
     await expect((async () => { for await (const _ of parseSSE(stream(["data: " + "x".repeat(50)]), 10)); })()).rejects.toBeInstanceOf(GatewayError);

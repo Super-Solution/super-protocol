@@ -5,7 +5,7 @@ implementation (Swift, Kotlin, .NET, Java, ...) does not have to write a harness
 file, starts **your program once**, and talks to it over stdin and stdout, one JSON line per case.
 
 ```bash
-node scripts/conformance-run.mjs --command "go run ./implementations/go/conformance-shim"
+node scripts/conformance-run.mjs --command "cd implementations/go && go run ./conformance-shim"
 node scripts/conformance-run.mjs --command "python3 implementations/python/conformance-shim/shim.py" --require-all
 ```
 
@@ -49,7 +49,7 @@ plugin_manifest           148 passed
 chart_card                257 passed
 sse                       376 passed
 
-3702 cases: 3702 passed, 0 failed, 0 unsupported, 0 unanswered
+3763 cases: 3763 passed, 0 failed, 0 unsupported, 0 unanswered
 ```
 
 A failure prints the case, what was expected and what came back (`--show <n>` prints more per section, `--json` writes

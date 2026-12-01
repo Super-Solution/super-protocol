@@ -831,6 +831,48 @@ for (const [text, limit] of [
     sseCases.push({ chunks: chunks.map(hex), max_frame_bytes: limit, expect: await runSSE(chunks, limit) });
   }
 }
+// A byte order mark opens a stream: TextDecoder drops the first one and keeps any other.
+for (const text of [
+  "\ufeffdata: a\n\n",
+  "\ufeffdata: a\ndata: b\n\n",
+  "\ufeff\ufeffdata: a\n\ndata: b\n\n",
+  "data: a\n\n\ufeffdata: b\n\ndata: c\n\n",
+  "\ufeff",
+  "\ufeff\n\ndata: a\n\n",
+]) {
+  const bytes = enc.encode(text);
+  for (const parts of [1, 2, 5, bytes.length]) {
+    const chunks = split(bytes, parts);
+    sseCases.push({ chunks: chunks.map(hex), expect: await runSSE(chunks, undefined) });
+  }
+}
+for (const [text, limit] of [["\ufeffdata: x\n\n", 9], ["\ufeffdata: x\n\n", 8]]) {
+  const bytes = enc.encode(text);
+  for (const parts of [1, 4]) {
+    const chunks = split(bytes, parts);
+    sseCases.push({ chunks: chunks.map(hex), max_frame_bytes: limit, expect: await runSSE(chunks, limit) });
+  }
+}
+// Bytes that are not UTF-8: TextDecoder gives one U+FFFD for each maximal ill-formed subsequence, not one per run.
+const rawSse = (...parts) => Uint8Array.from(parts.flatMap((p) => (typeof p === "string" ? [...enc.encode(p)] : p)));
+for (const bytes of [
+  rawSse("data: a", [0xff], "b\n\n"),
+  rawSse("data: a", [0xff, 0xff, 0xfe], "b\n\n"),
+  rawSse("data: a", [0xe2, 0x82], "b\n\n"),
+  rawSse("data: a", [0xe2, 0x82, 0xe2, 0x82], "b\n\n"),
+  rawSse("data: a", [0xf0, 0x9f, 0x98], "b\n\n"),
+  rawSse("data: a", [0xc0, 0x80], "b\n\n"),
+  rawSse("data: a", [0xed, 0xa0, 0x80], "b\n\n"),
+  rawSse("data: a", [0xf4, 0x90, 0x80, 0x80], "b\n\n"),
+  rawSse("data: a", [0x80, 0x80], "b\n\n"),
+  rawSse("data: a", [0xe2, 0x82], "\n\n"),
+  rawSse("data: a\n\ndata: b", [0xf0, 0x9f]),
+]) {
+  for (const parts of [1, 3, bytes.length]) {
+    const chunks = split(bytes, parts);
+    sseCases.push({ chunks: chunks.map(hex), expect: await runSSE(chunks, undefined) });
+  }
+}
 
 
 // ---- card references -------------------------------------------------------------------------

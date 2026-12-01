@@ -4,7 +4,7 @@
 // docs/CONFORMANCE-RUNNER.md). It is the smallest program that can be tested that way: read a line, compute the
 // result, write a line. Run it with
 //
-//	node scripts/conformance-run.mjs --command "go run ./implementations/go/conformance-shim"
+//	node scripts/conformance-run.mjs --command "cd implementations/go && go run ./conformance-shim"
 package main
 
 import (

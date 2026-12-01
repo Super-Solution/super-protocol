@@ -60,9 +60,9 @@
   },
   "protocol.v1.json": {
    "status": "stable",
-   "sha256": "7d91e6a83bde5d2525853d3c19df4b75ed1d4b45f959fd8298c7ac31dec748b6",
-   "bytes": 1205840,
-   "cases": 3699,
+   "sha256": "8cd0734eaf75e78cad8a776ab3b728591f60c5ab0d1da6d9a0a296b14190cd91",
+   "bytes": 1212964,
+   "cases": 3760,
    "sections": {
     "did_you_mean": 28,
     "mapping": 141,
@@ -86,7 +86,7 @@
     "inference_request": 213,
     "stream_event": 438,
     "inference_stream_outcome": 20,
-    "sse": 376
+    "sse": 437
    }
   },
   "tool-repair.v0.json": {

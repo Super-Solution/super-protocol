@@ -151,8 +151,14 @@ export function validateChatPlugin(plugin: ChatPlugin): Issue[] {
   const issues = validatePluginManifest(plugin?.manifest);
   if (issues.length) return issues;
   const add = adder(issues);
-  const kinds = new Set((plugin.cardKinds ?? []).map((k) => k.kind));
-  const tools = new Set((plugin.tools ?? []).map((t) => t.name));
+  // A plugin is untrusted input. A list that is not a list, or an entry that is not an object, declares nothing: the
+  // validator then reports the capability it cannot find (as the Go and Python ports do) instead of throwing a TypeError.
+  const objects = (list: unknown): Record<string, unknown>[] =>
+    Array.isArray(list) ? list.filter((e): e is Record<string, unknown> => typeof e === "object" && e !== null) : [];
+  const declaredKinds = objects(plugin.cardKinds);
+  const declaredTools = objects(plugin.tools);
+  const kinds = new Set(declaredKinds.map((k) => k.kind));
+  const tools = new Set(declaredTools.map((t) => t.name));
   plugin.manifest.capabilities.forEach((cap, i) => {
     const p = `capabilities[${i}]`;
     if (cap.surface === "card") {
@@ -165,7 +171,8 @@ export function validateChatPlugin(plugin: ChatPlugin): Issue[] {
     }
     if (cap.surface === "tool" && !tools.has(cap.toolName!)) add(`${p}.toolName`, "reference", `plugin does not define tool "${cap.toolName}"`);
   });
-  (plugin.tools ?? []).forEach((tool, i) => {
+  (Array.isArray(plugin.tools) ? plugin.tools : []).forEach((tool, i) => {
+    if (typeof tool !== "object" || tool === null) return;
     // A missing authority is allowed here so older plugins still load; hosts keep such a tool out of every preset.
     if (tool.authority !== undefined && pluginToolAuthority(tool) === null) oneOf(add, `tools[${i}].authority`, tool.authority, PLUGIN_TOOL_AUTHORITIES);
     if (tool.confirm !== undefined) bool(add, `tools[${i}].confirm`, tool.confirm);

@@ -16,7 +16,7 @@ ruff check . && mypy
 ```
 
 Known differences from JavaScript: URL checking covers realistic base URLs (scheme, credentials, host,
-port) but not percent-encoded or internationalised hosts, and invalid UTF-8 in an SSE stream is not
-covered by the conformance data.
+port) but not percent-encoded or internationalised hosts (a host with a character IDNA refuses, such as U+202E, is
+accepted here and refused by the reference).
 
 Apache-2.0. Copyright SUPER SOLUTION LABS INC.

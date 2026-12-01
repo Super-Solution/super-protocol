@@ -65,6 +65,8 @@ const SOURCE_PARTS: Readonly<Record<string, readonly string[]>> = {
   file: ["url", "mediaType"],
 };
 const REQUIRED_SOURCE_FIELDS: Readonly<Record<string, readonly string[]>> = { "source-url": ["sourceId", "url"], "source-document": ["sourceId", "mediaType", "title"], file: ["url", "mediaType"] };
+// A key that comes off the wire ("constructor", "__proto__") must not find the object's own members.
+const own = <T,>(table: Readonly<Record<string, T>>, key: string): T | undefined => (Object.hasOwn(table, key) ? table[key] : undefined);
 const FINISH_TO_AI_SDK: Readonly<Record<string, string>> = { stop: "stop", length: "length", "tool-calls": "tool-calls", "content-filter": "content-filter", error: "error", unknown: "other" };
 const FINISH_FROM_AI_SDK: Readonly<Record<string, string>> = { stop: "stop", length: "length", "tool-calls": "tool-calls", "content-filter": "content-filter", error: "error", other: "unknown" };
 
@@ -207,8 +209,8 @@ export function createEncoder(options: AiSdkEncoderOptions = {}): StreamMachine<
         const out: UiMessageChunk[] = [];
         const rest: unknown[] = [];
         for (const part of event.parts) {
-          const fields = SOURCE_PARTS[part.type];
-          if (fields !== undefined && REQUIRED_SOURCE_FIELDS[part.type]!.every((k) => typeof part[k] === "string")) out.push({ type: part.type, ...pick(part, fields) });
+          const fields = own(SOURCE_PARTS, part.type);
+          if (fields !== undefined && own(REQUIRED_SOURCE_FIELDS, part.type)!.every((k) => typeof part[k] === "string")) out.push({ type: part.type, ...pick(part, fields) });
           else rest.push(part);
         }
         if (rest.length > 0) out.push(data("message", { parts: rest }));
@@ -226,7 +228,7 @@ export function createEncoder(options: AiSdkEncoderOptions = {}): StreamMachine<
           loss({ type: event.type, field: "usage", reason: "an abort chunk has only a reason" });
           return [...out, { type: "abort" }];
         }
-        return [...out, { type: "finish", finishReason: FINISH_TO_AI_SDK[event.finishReason] ?? "other", messageMetadata: { super: { usage: event.usage, steps: event.steps } } }];
+        return [...out, { type: "finish", finishReason: own(FINISH_TO_AI_SDK, event.finishReason) ?? "other", messageMetadata: { super: { usage: event.usage, steps: event.steps } } }];
       }
       default:
         if ((DATA_TYPES as readonly string[]).includes(event.type)) {
@@ -361,7 +363,7 @@ export function createDecoder(options: AiSdkDecoderOptions = {}): StreamMachine<
         const meta = isRecord(chunk.messageMetadata) && isRecord(chunk.messageMetadata.super) ? chunk.messageMetadata.super : {};
         const usage = isRecord(meta.usage) ? meta.usage : {};
         const total = typeof meta.steps === "number" && Number.isInteger(meta.steps) && meta.steps >= 0 ? meta.steps : steps;
-        const reason = typeof chunk.finishReason === "string" ? FINISH_FROM_AI_SDK[chunk.finishReason] ?? "unknown" : errored ? "error" : "unknown";
+        const reason = typeof chunk.finishReason === "string" ? own(FINISH_FROM_AI_SDK, chunk.finishReason) ?? "unknown" : errored ? "error" : "unknown";
         return [{ type: "run-finish", runId, finishReason: reason as "stop", usage, steps: total } as RunEvent];
       }
       case "abort":

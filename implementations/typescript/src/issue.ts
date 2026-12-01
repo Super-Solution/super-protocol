@@ -70,8 +70,10 @@ export function editDistance(a: string, b: string): number {
 export function closest(value: string, allowed: readonly string[]): string | undefined {
   let best: string | undefined;
   let bestDistance = 3;
+  // Counted once: a value of a megabyte was counted again for every candidate (0.4 s for 60 candidates).
+  const length = Array.from(value).length;
   for (const candidate of allowed) {
-    if (Math.abs(Array.from(candidate).length - Array.from(value).length) > 2) continue;
+    if (Math.abs(Array.from(candidate).length - length) > 2) continue;
     const d = editDistance(value, candidate);
     if (d < bestDistance) [best, bestDistance] = [candidate, d];
   }

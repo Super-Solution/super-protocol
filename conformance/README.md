@@ -19,8 +19,9 @@ Super Chat (`packages/core/src/conformance/`, copies). They are separate from `p
 nothing published depends on it.
 
 Known limits of the data: URLs are realistic base URLs (no percent-encoded or internationalised
-hosts), strings are valid UTF-8 (a multi-byte character may be split across SSE chunks), and string
-lengths count UTF-16 code units, as JavaScript does.
+hosts), and string lengths count UTF-16 code units, as JavaScript does. An SSE stream may carry bytes that are not UTF-8
+(each maximal ill-formed subsequence becomes one U+FFFD, as TextDecoder does), a multi-byte character may be split across
+chunks, and a byte order mark at the very start is dropped.
 
 ```bash
 pnpm build && pnpm conformance:export       # regenerate (from the repo root)
