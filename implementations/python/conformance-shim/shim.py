@@ -12,9 +12,14 @@ from __future__ import annotations
 import json
 import sys
 from collections.abc import Callable
+from pathlib import Path
 from typing import Any
 
-import super_protocol as p
+try:
+    import super_protocol as p
+except ImportError:  # run from a checkout without installing the package: use the sources next to this folder
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
+    import super_protocol as p
 
 Case = dict[str, Any]
 

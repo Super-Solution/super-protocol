@@ -2,7 +2,7 @@
 // runner writes one JSON line to its stdin and reads one JSON line from its stdout. Nothing else is shared, so a new
 // implementation (Swift, Kotlin, .NET, ...) needs a loop of about twenty lines, not a test harness of its own.
 //
-//   node scripts/conformance-run.mjs --command "go run ./implementations/go/conformance-shim"
+//   node scripts/conformance-run.mjs --command "cd implementations/go && go run ./conformance-shim"
 //
 // The protocol is in docs/CONFORMANCE-RUNNER.md. In short:
 //   request   {"id": 7, "section": "plugin_manifest", "case": {"value": ...}}     (the case without its `expect`)
