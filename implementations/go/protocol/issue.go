@@ -108,8 +108,9 @@ func DidYouMean(value any, allowed []string) string {
 		return ""
 	}
 	best, bestDistance := "", 3
+	length := utf8.RuneCountInString(s) // once: a very long value was recounted for every candidate
 	for _, candidate := range allowed {
-		if d := utf8.RuneCountInString(candidate) - utf8.RuneCountInString(s); d > 2 || d < -2 {
+		if d := utf8.RuneCountInString(candidate) - length; d > 2 || d < -2 {
 			continue
 		}
 		if d := editDistance(s, candidate); d < bestDistance {
