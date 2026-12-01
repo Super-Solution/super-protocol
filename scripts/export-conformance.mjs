@@ -501,6 +501,25 @@ for (const annotations of [
   [lvl("a", { params: {} })],
   [{ key: "a", kind: "zone", anchors: [{ time: 1, price: 2 }, { time: 2, price: 3 }], params: { x: 1 } }],
   [{ key: "a", kind: "marker", anchors: [{ time: 1 }], params: { x: 1 } }],
+  // event, arrow and callout
+  [{ key: "a", kind: "event", anchors: [{ time: 1 }], text: "FOMC" }],
+  [{ key: "a", kind: "event", anchors: [{ time: 1, price: 5 }] }],
+  [{ key: "a", kind: "event", anchors: [] }],
+  [{ key: "a", kind: "event", anchors: [{ time: 1 }, { time: 2 }] }],
+  [{ key: "a", kind: "event", anchors: [{ price: 5 }] }],
+  [{ key: "a", kind: "event", anchors: [{ time: 1 }], params: { x: 1 } }],
+  [{ key: "a", kind: "arrow", anchors: [{ time: 1, price: 2 }, { time: 2, price: 3 }] }],
+  [{ key: "a", kind: "arrow", anchors: [{ time: 1, price: 2 }, { time: 2, price: 3 }], text: "Breakout", tone: "bull" }],
+  [{ key: "a", kind: "arrow", anchors: [{ time: 1, price: 2 }] }],
+  [{ key: "a", kind: "arrow", anchors: [{ time: 1, price: 2 }, { time: 2 }] }],
+  [{ key: "a", kind: "arrow", anchors: [{ time: 1, price: 2 }, { time: 2, price: 3 }, { time: 3, price: 4 }] }],
+  [{ key: "a", kind: "arrow", anchors: [{ time: 1, price: 2 }, { time: 2, price: 3 }], params: { x: 1 } }],
+  [{ key: "a", kind: "callout", anchors: [{ time: 1, price: 2 }, { time: 2, price: 3 }], text: "Rate cut priced in" }],
+  [{ key: "a", kind: "callout", anchors: [{ time: 1, price: 2 }, { time: 2, price: 3 }] }],
+  [{ key: "a", kind: "callout", anchors: [{ time: 1, price: 2 }, { time: 2, price: 3 }], text: "  " }],
+  [{ key: "a", kind: "callout", anchors: [{ time: 1, price: 2 }, { time: 2, price: 3 }], text: 5 }],
+  [{ key: "a", kind: "callout", anchors: [{ time: 1, price: 2 }, { time: 2 }], text: "x" }],
+  [{ key: "a", kind: "callout", anchors: [{ time: 1, price: 2 }], text: "x" }],
 ])
   charts.push(mut(chart, (s) => (s.annotations = annotations)));
 charts.push(null, [], "x", 3, {}, { kind: "super-chart.chart" });

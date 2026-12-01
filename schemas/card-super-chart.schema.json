@@ -142,9 +142,12 @@
               "trend",
               "ray",
               "fibonacci",
-              "plan"
+              "plan",
+              "event",
+              "arrow",
+              "callout"
             ],
-            "description": "level: 1 anchor with price. zone: 2 anchors with price. marker: 1 anchor. trend and ray: 2 anchors with price. fibonacci: 2 anchors with price. plan: 3 anchors with price (entry, target, stop)."
+            "description": "level: 1 anchor with price. zone: 2 anchors with price. marker: 1 anchor. trend and ray: 2 anchors with price. fibonacci: 2 anchors with price. plan: 3 anchors with price (entry, target, stop). event: 1 anchor, a vertical line at its time (price optional). arrow: 2 anchors with price (from, to). callout: 2 anchors with price (the point, the box) and a text."
           },
           "anchors": {
             "type": "array",

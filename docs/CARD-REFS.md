@@ -59,3 +59,13 @@ without `ref` simply never matches. Codes are the card's own (`ref_no_match` for
 A chart annotation may also be a `trend` line or `ray` (two priced anchors), a `fibonacci` retracement (two priced
 anchors) or a `plan` (three priced anchors: entry, target, stop), with optional scalar `params` such as
 `{ "extend": "right" }` or `{ "levels": "0,0.5,1" }`. The basic `level`, `zone` and `marker` are unchanged.
+
+Three more kinds mark an event or point at a bar. They take no `params`.
+
+| Kind | Anchors | Rules |
+| --- | --- | --- |
+| `event` | one: a `time`, the `price` is optional | A vertical line at that time with the `text` as its label (a news day, a filing date). A reader that needs a price to place it may choose one. |
+| `arrow` | two, both with a `price`: from, to | An arrow from the first point to the second; `text` is optional. |
+| `callout` | two, both with a `price`: the point, the box | A text box at the second point with a leader line to the first; `text` is required and not blank. |
+
+A host that does not know these kinds refuses the card with the `annotation.kind` message, which now lists all ten.
