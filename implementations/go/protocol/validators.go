@@ -31,10 +31,10 @@ var (
 	surfaces        = []string{"card", "panel", "tool", "canvas"}
 	tones           = []string{"bull", "bear", "neutral", "accent"}
 	editorModes     = []string{"view", "edit"}
-	annotationKinds = []string{"level", "zone", "marker", "trend", "ray", "fibonacci", "plan"}
+	annotationKinds = []string{"level", "zone", "marker", "trend", "ray", "fibonacci", "plan", "event", "arrow", "callout"}
 
 	// annotationAnchors is how many anchors each annotation kind takes.
-	annotationAnchors = map[string]int{"level": 1, "zone": 2, "marker": 1, "trend": 2, "ray": 2, "fibonacci": 2, "plan": 3}
+	annotationAnchors = map[string]int{"level": 1, "zone": 2, "marker": 1, "trend": 2, "ray": 2, "fibonacci": 2, "plan": 3, "event": 1, "arrow": 2, "callout": 2}
 	paramNameRe       = regexp.MustCompile(`^[A-Za-z][A-Za-z0-9_-]{0,31}$`)
 
 	nameRe         = regexp.MustCompile(`^(@[a-z0-9\-~][a-z0-9\-._~]*/)?[a-z0-9\-~][a-z0-9\-._~]*$`)
@@ -298,7 +298,7 @@ func (c *checker) annotation(path string, v any) (key string, usable bool) {
 		}
 	}
 	kindValue := field(v, "kind")
-	c.oneOfMsg(path+".kind", kindValue, annotationKinds, `annotation.kind must be "level", "zone", "marker", "trend", "ray", "fibonacci" or "plan".`)
+	c.oneOfMsg(path+".kind", kindValue, annotationKinds, `annotation.kind must be "level", "zone", "marker", "trend", "ray", "fibonacci", "plan", "event", "arrow" or "callout".`)
 	kindName, _ := asString(kindValue)
 	needed, known := annotationAnchors[kindName]
 	anchorsMessage := "annotation.anchors must hold one to three anchors."
@@ -348,6 +348,21 @@ func (c *checker) annotation(path string, v any) (key string, usable bool) {
 			if len(anchors) != 1 {
 				problem = "a marker needs exactly one anchor."
 			}
+		case kindName == "event":
+			if len(anchors) != 1 {
+				problem = "an event needs exactly one anchor."
+			}
+		case kindName == "arrow" || kindName == "callout":
+			label := "an arrow"
+			if kindName == "callout" {
+				label = "a callout"
+			}
+			text, isText := asString(field(v, "text"))
+			if len(anchors) != 2 || !allPriced {
+				problem = label + " needs two anchors, both with a price."
+			} else if kindName == "callout" && !(isText && trim(text) != "") {
+				problem = "a callout needs a text."
+			}
 		case len(anchors) != needed || !allPriced:
 			problem = fmt.Sprintf("a %s needs %d anchors, all with a price.", kindName, needed)
 		}
@@ -359,7 +374,7 @@ func (c *checker) annotation(path string, v any) (key string, usable bool) {
 		pp := path + ".params"
 		entries, isMap := params.(map[string]any)
 		switch {
-		case known && (kindName == "level" || kindName == "zone" || kindName == "marker"):
+		case known && (kindName == "level" || kindName == "zone" || kindName == "marker" || kindName == "event" || kindName == "arrow" || kindName == "callout"):
 			c.add(pp, CodeShape, "annotation.params applies only to trend, ray, fibonacci and plan.")
 		case !isMap:
 			c.wrongType(pp, params, "annotation.params must be an object.")

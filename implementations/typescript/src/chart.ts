@@ -83,10 +83,10 @@ export interface Datafeed {
   resolvePeriod?(period: Pick<Period, "multiplier" | "timespan">): Period | null;
 }
 
-export type ChartAnnotationKind = "level" | "zone" | "marker" | "trend" | "ray" | "fibonacci" | "plan";
+export type ChartAnnotationKind = "level" | "zone" | "marker" | "trend" | "ray" | "fibonacci" | "plan" | "event" | "arrow" | "callout";
 
-/** How many anchors each kind takes. `level`, `zone` and `marker` are the basic marks; the rest are drawn by the chart's templates. */
-export const CHART_ANNOTATION_ANCHORS: Readonly<Record<ChartAnnotationKind, number>> = Object.freeze({ level: 1, zone: 2, marker: 1, trend: 2, ray: 2, fibonacci: 2, plan: 3 });
+/** How many anchors each kind takes. `level`, `zone`, `marker` and `event` are the basic marks; the rest are drawn by the chart's templates. */
+export const CHART_ANNOTATION_ANCHORS: Readonly<Record<ChartAnnotationKind, number>> = Object.freeze({ level: 1, zone: 2, marker: 1, trend: 2, ray: 2, fibonacci: 2, plan: 3, event: 1, arrow: 2, callout: 2 });
 export const CHART_ANNOTATION_KINDS = Object.keys(CHART_ANNOTATION_ANCHORS) as ChartAnnotationKind[];
 export type ChartAnnotationTone = "bull" | "bear" | "neutral" | "accent";
 
@@ -97,7 +97,10 @@ export type ChartAnnotationTone = "bull" | "bear" | "neutral" | "accent";
  * `trend` is a line through two points and `ray` the same line extended to the
  * right; `fibonacci` is retracement levels between two points; `plan` is a
  * trade plan with entry, target and stop (three anchors, in that order). Each of
- * those anchors needs a price. Time is milliseconds since the epoch, like bars.
+ * those anchors needs a price. `event` is a vertical line at one time (an earnings day, a rate decision): one anchor, its time
+ * is what counts and its price is optional. `arrow` is a line with a head from a first point to a second, both priced;
+ * `callout` is a text box at the second point with a leader to the first, both priced, and its `text` is required.
+ * Time is milliseconds since the epoch, like bars.
  */
 export interface ChartAnnotation {
   key: string;
@@ -191,7 +194,7 @@ function annotation(add: Add, path: string, v: unknown): string | undefined {
   filled(add, `${path}.key`, v.key, keyMessage);
   const key = typeof v.key === "string" && v.key.trim() !== "" ? v.key : undefined;
   if (key !== undefined && key.length > CHART_LIMITS.keyLength) add(`${path}.key`, "length", keyMessage);
-  oneOf(add, `${path}.kind`, v.kind, CHART_ANNOTATION_KINDS, 'annotation.kind must be "level", "zone", "marker", "trend", "ray", "fibonacci" or "plan".');
+  oneOf(add, `${path}.kind`, v.kind, CHART_ANNOTATION_KINDS, 'annotation.kind must be "level", "zone", "marker", "trend", "ray", "fibonacci", "plan", "event", "arrow" or "callout".');
   const kind = CHART_ANNOTATION_KINDS.includes(v.kind as ChartAnnotationKind) ? (v.kind as ChartAnnotationKind) : undefined;
   const anchorsMessage = "annotation.anchors must hold one to three anchors.";
   if (!Array.isArray(v.anchors)) wrongType(add, `${path}.anchors`, v.anchors, anchorsMessage);
@@ -221,12 +224,17 @@ function annotation(add: Add, path: string, v: unknown): string | undefined {
       if (anchors.length !== 2 || !anchors.every(priced)) problem = "a zone needs two anchors, both with a price.";
     } else if (kind === "marker") {
       if (anchors.length !== 1) problem = "a marker needs exactly one anchor.";
+    } else if (kind === "event") {
+      if (anchors.length !== 1) problem = "an event needs exactly one anchor.";
+    } else if (kind === "arrow" || kind === "callout") {
+      if (anchors.length !== 2 || !anchors.every(priced)) problem = `${kind === "arrow" ? "an arrow" : "a callout"} needs two anchors, both with a price.`;
+      else if (kind === "callout" && !(typeof v.text === "string" && v.text.trim() !== "")) problem = "a callout needs a text.";
     } else if (anchors.length !== needed || !anchors.every(priced)) problem = `a ${kind} needs ${needed} anchors, all with a price.`;
     if (problem !== undefined) add(`${path}.anchors`, "shape", problem);
   }
   if (v.params !== undefined) {
     const pp = `${path}.params`;
-    if (kind === "level" || kind === "zone" || kind === "marker") add(pp, "shape", "annotation.params applies only to trend, ray, fibonacci and plan.");
+    if (kind === "level" || kind === "zone" || kind === "marker" || kind === "event" || kind === "arrow" || kind === "callout") add(pp, "shape", "annotation.params applies only to trend, ray, fibonacci and plan.");
     else if (!isObject(v.params)) wrongType(add, pp, v.params, "annotation.params must be an object.");
     else {
       const entries = Object.entries(v.params);
@@ -364,7 +372,7 @@ export const chartCardKind: CardKindDefinition = {
       bars: { type: "array", description: "Inline OHLCV bars, oldest first. Use this or `feed`.", maxItems: CHART_LIMITS.bars },
       feed: { type: "object", required: ["id"], properties: { id: { type: "string" } }, description: "A datafeed the host registered." },
       indicators: { type: "array", maxItems: CHART_LIMITS.indicators, items: { type: "object", required: ["name"], properties: { name: { type: "string" }, params: { type: "array", items: { type: "number" } } } } },
-      annotations: { type: "array", maxItems: CHART_LIMITS.annotations, items: { type: "object", required: ["key", "kind", "anchors"], properties: { key: { type: "string" }, kind: { enum: [...CHART_ANNOTATION_KINDS], description: "level: 1 anchor with price. zone: 2 anchors with price. marker: 1 anchor. trend and ray: 2 anchors with price. fibonacci: 2 anchors with price. plan: 3 anchors with price (entry, target, stop)." }, anchors: { type: "array", maxItems: CHART_LIMITS.anchors }, text: { type: "string" }, tone: { enum: ["bull", "bear", "neutral", "accent"] }, color: { type: "string" }, params: { type: "object", description: "Options for trend, ray, fibonacci and plan, for example { extend: \"right\" } or { levels: \"0,0.5,1\" }." } } } },
+      annotations: { type: "array", maxItems: CHART_LIMITS.annotations, items: { type: "object", required: ["key", "kind", "anchors"], properties: { key: { type: "string" }, kind: { enum: [...CHART_ANNOTATION_KINDS], description: "level: 1 anchor with price. zone: 2 anchors with price. marker: 1 anchor. trend and ray: 2 anchors with price. fibonacci: 2 anchors with price. plan: 3 anchors with price (entry, target, stop). event: 1 anchor, a vertical line at its time (price optional). arrow: 2 anchors with price (from, to). callout: 2 anchors with price (the point, the box) and a text." }, anchors: { type: "array", maxItems: CHART_LIMITS.anchors }, text: { type: "string" }, tone: { enum: ["bull", "bear", "neutral", "accent"] }, color: { type: "string" }, params: { type: "object", description: "Options for trend, ray, fibonacci and plan, for example { extend: \"right\" } or { levels: \"0,0.5,1\" }." } } } },
     },
   },
   validate: validateChartCardSpec,

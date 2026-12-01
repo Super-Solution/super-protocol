@@ -23,7 +23,18 @@ CHART_CARD_KIND = "super-chart.chart"
 PLOT_CARD_KIND = "super.plot"
 CHART_TYPES = ("candles", "hollow-candles", "ohlc", "line", "area", "baseline", "heikin-ashi")
 CHART_LIMITS = {"bars": 20000, "annotations": 256, "indicators": 12, "anchors": 3, "textLength": 2048, "keyLength": 128}
-CHART_ANNOTATION_ANCHORS = {"level": 1, "zone": 2, "marker": 1, "trend": 2, "ray": 2, "fibonacci": 2, "plan": 3}
+CHART_ANNOTATION_ANCHORS = {
+    "level": 1,
+    "zone": 2,
+    "marker": 1,
+    "trend": 2,
+    "ray": 2,
+    "fibonacci": 2,
+    "plan": 3,
+    "event": 1,
+    "arrow": 2,
+    "callout": 2,
+}
 _PARAM_NAME = re.compile(r"[A-Za-z][A-Za-z0-9_-]{0,31}")
 _MAX_PARAMS = 16
 _MAX_PARAM_STRING = 128
@@ -246,7 +257,8 @@ def _annotation(c: Checker, path: str, v: Any) -> str | None:
         f"{path}.kind",
         kind_value,
         _ANNOTATION_KINDS,
-        'annotation.kind must be "level", "zone", "marker", "trend", "ray", "fibonacci" or "plan".',
+        'annotation.kind must be "level", "zone", "marker", "trend", "ray", "fibonacci", "plan", '
+        '"event", "arrow" or "callout".',
     )
     kind = kind_value if js.is_string(kind_value) and kind_value in CHART_ANNOTATION_ANCHORS else None
     anchors_message = "annotation.anchors must hold one to three anchors."
@@ -281,6 +293,16 @@ def _annotation(c: Checker, path: str, v: Any) -> str | None:
         elif kind == "marker":
             if len(anchors) != 1:
                 problem = "a marker needs exactly one anchor."
+        elif kind == "event":
+            if len(anchors) != 1:
+                problem = "an event needs exactly one anchor."
+        elif kind in ("arrow", "callout"):
+            label = "an arrow" if kind == "arrow" else "a callout"
+            text = get(v, "text")
+            if len(anchors) != 2 or not all(priced):
+                problem = f"{label} needs two anchors, both with a price."
+            elif kind == "callout" and not (js.is_string(text) and js.trim(text) != ""):
+                problem = "a callout needs a text."
         elif len(anchors) != needed or not all(priced):
             problem = f"a {kind} needs {needed} anchors, all with a price."
         if problem is not None:
@@ -288,7 +310,7 @@ def _annotation(c: Checker, path: str, v: Any) -> str | None:
     params = get(v, "params")
     if params is not UNDEFINED:
         pp = f"{path}.params"
-        if kind in ("level", "zone", "marker"):
+        if kind in ("level", "zone", "marker", "event", "arrow", "callout"):
             c.add(pp, "shape", "annotation.params applies only to trend, ray, fibonacci and plan.")
         elif not js.is_object(params):
             c.wrong_type(pp, params, "annotation.params must be an object.")
