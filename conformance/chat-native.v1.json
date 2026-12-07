@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "note": "Presentation metadata for native card renderers. Components and callbacks only exist in a host process.",
+  "native_card_presentation": [
+    { "input": { "theme": "light" }, "issues": [] },
+    { "input": { "theme": "dark", "placement": "document", "locale": "zh-TW", "partial": false }, "issues": [] },
+    { "input": { "theme": "light", "placement": "panel", "partial": true, "futureOption": true }, "issues": [] },
+    { "input": {}, "issues": [{ "path": "$.theme", "code": "required" }] },
+    { "input": null, "issues": [{ "path": "$", "code": "type" }] },
+    {
+      "input": { "theme": "automatic", "placement": "drawer", "locale": " ", "partial": "yes" },
+      "issues": [
+        { "path": "$.theme", "code": "enum" },
+        { "path": "$.placement", "code": "enum" },
+        { "path": "$.locale", "code": "empty" },
+        { "path": "$.partial", "code": "type" }
+      ]
+    }
+  ]
+}

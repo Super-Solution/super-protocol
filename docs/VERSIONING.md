@@ -7,7 +7,7 @@ have to read a lockfile to learn what the other side assumed.
 ```ts
 import { PROTOCOL_VERSION, PROTOCOL_FEATURES, compareProtocolVersions } from "@supersolutions/super-protocol/version";
 
-PROTOCOL_VERSION; // "0.5"
+PROTOCOL_VERSION; // "0.6"
 PROTOCOL_FEATURES.includes("run@0.4"); // true: this build knows the run events
 compareProtocolVersions(manifest.protocol, "0.4"); // 1, 0, -1, or null when it is not a version
 ```
@@ -56,6 +56,7 @@ protocol version the feature first appeared in:
 | `placement` | 0.4 | Card placement |
 | `issues` | 0.5 | Issue codes and `issues` on every validator result |
 | `mapping` | 0.5 | Gateway-to-run conversions |
+| `chat-native` | 0.6 | [Native chat card rendering contract](CHAT-NATIVE.md) |
 
 A host asks `PROTOCOL_FEATURES.includes("run@0.4")` instead of comparing package versions. A feature entry is never
 removed from the list while the feature is Active (below). There is no negotiation message: this is a statement a

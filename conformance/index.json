@@ -20,6 +20,15 @@
     "cases": 31
    }
   },
+  "chat-native.v1.json": {
+   "status": "stable",
+   "sha256": "e81094e574c450e056040f84ef253aa1cc366deab1ad6e9217c44902f0dabc58",
+   "bytes": 928,
+   "cases": 6,
+   "sections": {
+    "native_card_presentation": 6
+   }
+  },
   "interop-ag-ui.v0.json": {
    "status": "draft",
    "sha256": "d4a59ee9d7410403db1f3a4858a0139dcc1ff8a4e10815eed95eac8b4a37d45a",
@@ -60,13 +69,13 @@
   },
   "protocol.v1.json": {
    "status": "stable",
-   "sha256": "5bf20f2651d769b16ea4d47ac8fd450236acc004413d0fbcc2c41fe0fb8568f0",
-   "bytes": 1226372,
-   "cases": 3778,
+   "sha256": "bb8671dba4d20e1775eb675e2b7b7dfc064573ea7f48d2ffe03346c81c3bab51",
+   "bytes": 1226488,
+   "cases": 3779,
    "sections": {
     "did_you_mean": 28,
     "mapping": 141,
-    "protocol_version": 70,
+    "protocol_version": 71,
     "plugin_manifest": 148,
     "editor_card": 40,
     "chart_card": 275,

@@ -44,6 +44,11 @@
       "import": "./dist/chat.js",
       "default": "./dist/chat.js"
     },
+    "./chat-native": {
+      "types": "./dist/chat-native.d.ts",
+      "import": "./dist/chat-native.js",
+      "default": "./dist/chat-native.js"
+    },
     "./router": {
       "types": "./dist/router.d.ts",
       "import": "./dist/router.js",
