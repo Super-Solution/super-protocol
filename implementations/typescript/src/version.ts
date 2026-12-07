@@ -8,7 +8,7 @@
  */
 
 /** The protocol version this package implements: the shapes, validators and conformance data it ships. */
-export const PROTOCOL_VERSION = "0.5";
+export const PROTOCOL_VERSION = "0.6";
 
 /**
  * What this package implements, one `name@major.minor` per feature, where the version is the protocol version the
@@ -23,6 +23,7 @@ export const PROTOCOL_FEATURES: readonly string[] = [
   "placement@0.4",
   "issues@0.5",
   "mapping@0.5",
+  "chat-native@0.6",
 ];
 
 export interface ParsedProtocolVersion {

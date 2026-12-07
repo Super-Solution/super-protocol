@@ -12,11 +12,11 @@ import (
 // numbers with no sign, no leading zero and at most nine digits each.
 
 // ProtocolVersion is the protocol version this port implements.
-const ProtocolVersion = "0.5"
+const ProtocolVersion = "0.6"
 
 // ProtocolFeatures is what this port implements, one "name@major.minor" per feature, where the version is the protocol
 // version the feature first appeared in.
-var ProtocolFeatures = []string{"tools@0.2", "theme@0.2", "ref@0.3", "plot@0.3", "run@0.4", "placement@0.4", "issues@0.5", "mapping@0.5"}
+var ProtocolFeatures = []string{"tools@0.2", "theme@0.2", "ref@0.3", "plot@0.3", "run@0.4", "placement@0.4", "issues@0.5", "mapping@0.5", "chat-native@0.6"}
 
 var (
 	protocolVersionRe = regexp.MustCompile(`^(0|[1-9][0-9]{0,8})\.(0|[1-9][0-9]{0,8})$`)
