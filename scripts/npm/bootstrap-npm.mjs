@@ -28,6 +28,7 @@ const TABLE = [
   ["super-chat", "npm-publish.yml", "@supersolutions/super-chat-react", "Apache-2.0"],
   ["super-chat", "npm-publish.yml", "@supersolutions/super-chat-ui", "Apache-2.0"],
   ["super-chat", "npm-publish.yml", "@supersolutions/super-chat-plugin", "Apache-2.0"],
+  ["super-chat", "npm-publish.yml", "@supersolutions/super-chat-react-native", "Apache-2.0"],
   ["super-router", "npm-publish.yml", "@supersolutions/super-router-contracts", "Apache-2.0"],
   ["super-router", "npm-publish.yml", "@supersolutions/super-router-core", "Apache-2.0"],
   ["super-router", "npm-publish.yml", "@supersolutions/super-router-fetch-adapters", "Apache-2.0"],
@@ -46,6 +47,7 @@ const TABLE = [
   ["super-editor", "publish.yml", "@supersolutions/super-editor-docx", "GPL-3.0-or-later"],
   ["super-editor", "publish.yml", "@supersolutions/super-editor-ui", "GPL-3.0-or-later"],
   ["super-editor", "publish.yml", "@supersolutions/super-editor-react", "GPL-3.0-or-later"],
+  ["super-editor", "publish.yml", "@supersolutions/super-editor-react-native", "GPL-3.0-or-later"],
   ["super-editor", "publish.yml", "@supersolutions/super-editor-element", "GPL-3.0-or-later"],
   ["super-editor", "publish.yml", "@supersolutions/super-editor-chat-plugin", "GPL-3.0-or-later"],
   ["super-editor", "publish.yml", "@supersolutions/super-editor-api", "AGPL-3.0-or-later"],
@@ -58,6 +60,7 @@ const TABLE = [
   ["super-plot", "npm-publish.yml", "@supersolutions/super-plot-core", "Apache-2.0"],
   ["super-plot", "npm-publish.yml", "@supersolutions/super-plot-web", "Apache-2.0"],
   ["super-plot", "npm-publish.yml", "@supersolutions/super-plot-react", "Apache-2.0"],
+  ["super-plot", "npm-publish.yml", "@supersolutions/super-plot-react-native", "Apache-2.0"],
   ["super-plot", "npm-publish.yml", "@supersolutions/super-plot-chat-plugin", "Apache-2.0"]
 ];
 
