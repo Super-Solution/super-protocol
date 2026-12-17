@@ -13,7 +13,7 @@ from typing import Any, NamedTuple
 
 from . import _js as js
 
-PROTOCOL_VERSION = "0.6"
+PROTOCOL_VERSION = "0.7"
 
 # One "name@major.minor" per feature, where the version is the protocol version the feature first appeared in.
 PROTOCOL_FEATURES: tuple[str, ...] = (
@@ -26,6 +26,7 @@ PROTOCOL_FEATURES: tuple[str, ...] = (
     "issues@0.5",
     "mapping@0.5",
     "chat-native@0.6",
+    "evidence@0.7",
 )
 
 PROTOCOL_VERSION_PATTERN = re.compile(r"(0|[1-9][0-9]{0,8})\.(0|[1-9][0-9]{0,8})")

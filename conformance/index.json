@@ -29,6 +29,18 @@
     "native_card_presentation": 6
    }
   },
+  "evidence.v0.json": {
+   "status": "draft",
+   "sha256": "ee5414a73e7559f4c17785c1f31b0489dc29442fb96863d14bffc975c3738932",
+   "bytes": 17163,
+   "cases": 41,
+   "sections": {
+    "evidence_fold": 10,
+    "evidence_locate": 18,
+    "evidence_check": 6,
+    "evidence_quote": 7
+   }
+  },
   "interop-ag-ui.v0.json": {
    "status": "draft",
    "sha256": "d4a59ee9d7410403db1f3a4858a0139dcc1ff8a4e10815eed95eac8b4a37d45a",
@@ -69,13 +81,13 @@
   },
   "protocol.v1.json": {
    "status": "stable",
-   "sha256": "bb8671dba4d20e1775eb675e2b7b7dfc064573ea7f48d2ffe03346c81c3bab51",
-   "bytes": 1226488,
-   "cases": 3779,
+   "sha256": "9d974e5de6b4792c2a706706d7419e6efd02fdf36465abefb1ea90b9499325e2",
+   "bytes": 1226595,
+   "cases": 3780,
    "sections": {
     "did_you_mean": 28,
     "mapping": 141,
-    "protocol_version": 71,
+    "protocol_version": 72,
     "plugin_manifest": 148,
     "editor_card": 40,
     "chart_card": 275,
