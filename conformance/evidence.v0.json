@@ -1,0 +1,527 @@
+{
+ "version": 0,
+ "note": "Draft. Evidence quotes (docs/EVIDENCE.md): evidence_fold is foldEvidenceText; evidence_locate is locateQuote (offsets are code points of the original source, end exclusive; prefix, suffix and minChars are optional); evidence_check is checkEvidence (expect is the evidence it returns, checkedBy and sourceText optional); evidence_quote is validateEvidenceQuote (issue lists). Generated once from the TypeScript reference and reviewed by hand.",
+ "min_chars": 4,
+ "evidence_fold": [
+  {
+   "input": "第１８４條　故意或過失，不法侵害",
+   "expect": "第184條故意或過失不法侵害"
+  },
+  {
+   "input": "Ａｂ ｃ-Ｄ",
+   "expect": "abcd"
+  },
+  {
+   "input": "é",
+   "expect": "é"
+  },
+  {
+   "input": "é",
+   "expect": "é"
+  },
+  {
+   "input": "ﬁne 「Quote」",
+   "expect": "finequote"
+  },
+  {
+   "input": "𠮷野家 abc",
+   "expect": "𠮷野家abc"
+  },
+  {
+   "input": "   ",
+   "expect": ""
+  },
+  {
+   "input": "日本語。　テスト…",
+   "expect": "日本語テスト"
+  },
+  {
+   "input": "Hello, World!",
+   "expect": "helloworld"
+  },
+  {
+   "input": "a​b",
+   "expect": "ab"
+  }
+ ],
+ "evidence_locate": [
+  {
+   "name": "exact words",
+   "source": "甲方應於每月5日給付租金。違約金以月租金兩倍為限。違約金以月租金兩倍為限，另計利息。",
+   "quote": "給付租金",
+   "expect": {
+    "status": "matched",
+    "start": 8,
+    "end": 12,
+    "matches": 1
+   }
+  },
+  {
+   "name": "width and spacing do not matter",
+   "source": "甲方應於每月5日給付租金。違約金以月租金兩倍為限。違約金以月租金兩倍為限，另計利息。",
+   "quote": "每月５日",
+   "expect": {
+    "status": "matched",
+    "start": 4,
+    "end": 8,
+    "matches": 1
+   }
+  },
+  {
+   "name": "punctuation and spaces in the quote are ignored",
+   "source": "甲方應於每月5日給付租金。違約金以月租金兩倍為限。違約金以月租金兩倍為限，另計利息。",
+   "quote": "違約金 以 月租金，兩倍為限。",
+   "expect": {
+    "status": "matched",
+    "start": 13,
+    "end": 24,
+    "matches": 2
+   }
+  },
+  {
+   "name": "a repeated quote is the first place without context",
+   "source": "甲方應於每月5日給付租金。違約金以月租金兩倍為限。違約金以月租金兩倍為限，另計利息。",
+   "quote": "違約金以月租金兩倍為限",
+   "expect": {
+    "status": "matched",
+    "start": 13,
+    "end": 24,
+    "matches": 2
+   }
+  },
+  {
+   "name": "suffix chooses the second place",
+   "source": "甲方應於每月5日給付租金。違約金以月租金兩倍為限。違約金以月租金兩倍為限，另計利息。",
+   "quote": "違約金以月租金兩倍為限",
+   "suffix": "另計利息",
+   "expect": {
+    "status": "matched",
+    "start": 25,
+    "end": 36,
+    "matches": 2
+   }
+  },
+  {
+   "name": "prefix chooses the second place",
+   "source": "甲方應於每月5日給付租金。違約金以月租金兩倍為限。違約金以月租金兩倍為限，另計利息。",
+   "quote": "違約金以月租金兩倍為限",
+   "prefix": "兩倍為限。",
+   "expect": {
+    "status": "matched",
+    "start": 25,
+    "end": 36,
+    "matches": 2
+   }
+  },
+  {
+   "name": "an ellipsis skips text",
+   "source": "甲方應於每月5日給付租金。違約金以月租金兩倍為限。違約金以月租金兩倍為限，另計利息。",
+   "quote": "給付租金…利息",
+   "expect": {
+    "status": "matched",
+    "start": 8,
+    "end": 41,
+    "matches": 1
+   }
+  },
+  {
+   "name": "three dots skip text too",
+   "source": "甲方應於每月5日給付租金。違約金以月租金兩倍為限。違約金以月租金兩倍為限，另計利息。",
+   "quote": "給付租金...為限",
+   "expect": {
+    "status": "matched",
+    "start": 8,
+    "end": 24,
+    "matches": 1
+   }
+  },
+  {
+   "name": "parts must come in the source's order",
+   "source": "甲方應於每月5日給付租金。違約金以月租金兩倍為限。違約金以月租金兩倍為限，另計利息。",
+   "quote": "利息…給付租金",
+   "expect": {
+    "status": "not_found"
+   }
+  },
+  {
+   "name": "a quote that is not in the source",
+   "source": "甲方應於每月5日給付租金。違約金以月租金兩倍為限。違約金以月租金兩倍為限，另計利息。",
+   "quote": "押金返還期限",
+   "expect": {
+    "status": "not_found"
+   }
+  },
+  {
+   "name": "one changed character is not a match",
+   "source": "甲方應於每月5日給付租金。違約金以月租金兩倍為限。違約金以月租金兩倍為限，另計利息。",
+   "quote": "違約金以月租金三倍為限",
+   "expect": {
+    "status": "not_found"
+   }
+  },
+  {
+   "name": "a term is too short to count",
+   "source": "甲方應於每月5日給付租金。違約金以月租金兩倍為限。違約金以月租金兩倍為限，另計利息。",
+   "quote": "押金",
+   "expect": {
+    "status": "too_short"
+   }
+  },
+  {
+   "name": "a short quote counts when the host lowers the bar",
+   "source": "甲方應於每月5日給付租金。違約金以月租金兩倍為限。違約金以月租金兩倍為限，另計利息。",
+   "quote": "租金",
+   "minChars": 2,
+   "expect": {
+    "status": "matched",
+    "start": 10,
+    "end": 12,
+    "matches": 3
+   }
+  },
+  {
+   "name": "nothing left after folding",
+   "source": "甲方應於每月5日給付租金。違約金以月租金兩倍為限。違約金以月租金兩倍為限，另計利息。",
+   "quote": "。，　",
+   "expect": {
+    "status": "too_short"
+   }
+  },
+  {
+   "name": "case does not matter",
+   "source": "The Court held that TESTING must pass.",
+   "quote": "testing MUST pass",
+   "expect": {
+    "status": "matched",
+    "start": 20,
+    "end": 37,
+    "matches": 1
+   }
+  },
+  {
+   "name": "offsets are code points, not UTF-16 units",
+   "source": "𠮷野家 食 TESTING word",
+   "quote": "testing  WORD",
+   "expect": {
+    "status": "matched",
+    "start": 6,
+    "end": 18,
+    "matches": 1
+   }
+  },
+  {
+   "name": "a precomposed accent matches a combining one",
+   "source": "ábc déf gh",
+   "quote": "ábc déf",
+   "expect": {
+    "status": "matched",
+    "start": 0,
+    "end": 9,
+    "matches": 1
+   }
+  },
+  {
+   "name": "an empty source finds nothing",
+   "source": "",
+   "quote": "any real passage",
+   "expect": {
+    "status": "not_found"
+   }
+  }
+ ],
+ "evidence_check": [
+  {
+   "name": "found",
+   "evidence": {
+    "source": {
+     "id": "doc-1",
+     "kind": "file",
+     "title": "Lease",
+     "revision": "3"
+    },
+    "quote": "給付租金",
+    "status": "unchecked"
+   },
+   "sourceText": "甲方應於每月5日給付租金。違約金以月租金兩倍為限。違約金以月租金兩倍為限，另計利息。",
+   "expect": {
+    "source": {
+     "id": "doc-1",
+     "kind": "file",
+     "title": "Lease",
+     "revision": "3"
+    },
+    "quote": "給付租金",
+    "status": "matched"
+   }
+  },
+  {
+   "name": "not found",
+   "evidence": {
+    "source": {
+     "id": "doc-1",
+     "kind": "file",
+     "title": "Lease",
+     "revision": "3"
+    },
+    "quote": "押金返還期限",
+    "status": "matched",
+    "checkedBy": "someone"
+   },
+   "sourceText": "甲方應於每月5日給付租金。違約金以月租金兩倍為限。違約金以月租金兩倍為限，另計利息。",
+   "expect": {
+    "source": {
+     "id": "doc-1",
+     "kind": "file",
+     "title": "Lease",
+     "revision": "3"
+    },
+    "quote": "押金返還期限",
+    "status": "not_found"
+   }
+  },
+  {
+   "name": "no source text leaves it unchecked",
+   "evidence": {
+    "source": {
+     "id": "doc-1",
+     "kind": "file",
+     "title": "Lease",
+     "revision": "3"
+    },
+    "quote": "給付租金",
+    "status": "matched",
+    "checkedBy": "someone"
+   },
+   "expect": {
+    "source": {
+     "id": "doc-1",
+     "kind": "file",
+     "title": "Lease",
+     "revision": "3"
+    },
+    "quote": "給付租金",
+    "status": "unchecked"
+   }
+  },
+  {
+   "name": "too short leaves it unchecked",
+   "evidence": {
+    "source": {
+     "id": "doc-1",
+     "kind": "file",
+     "title": "Lease",
+     "revision": "3"
+    },
+    "quote": "租金",
+    "status": "matched"
+   },
+   "sourceText": "甲方應於每月5日給付租金。違約金以月租金兩倍為限。違約金以月租金兩倍為限，另計利息。",
+   "expect": {
+    "source": {
+     "id": "doc-1",
+     "kind": "file",
+     "title": "Lease",
+     "revision": "3"
+    },
+    "quote": "租金",
+    "status": "unchecked"
+   }
+  },
+  {
+   "name": "who checked is kept when something was compared",
+   "evidence": {
+    "source": {
+     "id": "doc-1",
+     "kind": "file",
+     "title": "Lease",
+     "revision": "3"
+    },
+    "quote": "給付租金",
+    "status": "unchecked"
+   },
+   "sourceText": "甲方應於每月5日給付租金。違約金以月租金兩倍為限。違約金以月租金兩倍為限，另計利息。",
+   "checkedBy": "runtime",
+   "expect": {
+    "source": {
+     "id": "doc-1",
+     "kind": "file",
+     "title": "Lease",
+     "revision": "3"
+    },
+    "quote": "給付租金",
+    "status": "matched",
+    "checkedBy": "runtime"
+   }
+  },
+  {
+   "name": "context on the evidence decides between places",
+   "evidence": {
+    "source": {
+     "id": "doc-1",
+     "kind": "file",
+     "title": "Lease",
+     "revision": "3"
+    },
+    "quote": "違約金以月租金兩倍為限",
+    "suffix": "另計利息",
+    "status": "unchecked"
+   },
+   "sourceText": "甲方應於每月5日給付租金。違約金以月租金兩倍為限。違約金以月租金兩倍為限，另計利息。",
+   "expect": {
+    "source": {
+     "id": "doc-1",
+     "kind": "file",
+     "title": "Lease",
+     "revision": "3"
+    },
+    "quote": "違約金以月租金兩倍為限",
+    "suffix": "另計利息",
+    "status": "matched"
+   }
+  }
+ ],
+ "evidence_quote": [
+  {
+   "input": {
+    "source": {
+     "id": "a"
+    },
+    "quote": "給付租金",
+    "status": "unchecked"
+   },
+   "issues": []
+  },
+  {
+   "input": {
+    "source": {
+     "id": "doc-1",
+     "kind": "file",
+     "title": "Lease",
+     "uri": "https://example.com/l",
+     "revision": "3"
+    },
+    "quote": "給付租金",
+    "locator": "p. 2",
+    "prefix": "每月5日",
+    "suffix": "。",
+    "status": "matched",
+    "checkedBy": "runtime",
+    "futureField": true
+   },
+   "issues": []
+  },
+  {
+   "input": null,
+   "issues": [
+    {
+     "path": "$",
+     "code": "type",
+     "message": "must be an object",
+     "hint": "got null"
+    }
+   ]
+  },
+  {
+   "input": {},
+   "issues": [
+    {
+     "path": "$.source",
+     "code": "required",
+     "message": "must be an object"
+    },
+    {
+     "path": "$.quote",
+     "code": "required",
+     "message": "must be a non-empty string"
+    },
+    {
+     "path": "$.status",
+     "code": "required",
+     "message": "must be one of matched, not_found, unchecked"
+    }
+   ]
+  },
+  {
+   "input": {
+    "source": "doc-1",
+    "quote": "x",
+    "status": "matched"
+   },
+   "issues": [
+    {
+     "path": "$.source",
+     "code": "type",
+     "message": "must be an object",
+     "hint": "got string"
+    }
+   ]
+  },
+  {
+   "input": {
+    "source": {
+     "id": ""
+    },
+    "quote": "  ",
+    "status": "maybe"
+   },
+   "issues": [
+    {
+     "path": "$.source.id",
+     "code": "empty",
+     "message": "must be a non-empty string"
+    },
+    {
+     "path": "$.quote",
+     "code": "empty",
+     "message": "must be a non-empty string"
+    },
+    {
+     "path": "$.status",
+     "code": "enum",
+     "message": "must be one of matched, not_found, unchecked"
+    }
+   ]
+  },
+  {
+   "input": {
+    "source": {
+     "id": "a",
+     "kind": 3
+    },
+    "quote": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "locator": "ppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp",
+    "prefix": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "status": "matched",
+    "checkedBy": ""
+   },
+   "issues": [
+    {
+     "path": "$.source.kind",
+     "code": "type",
+     "message": "must be a string of at most 256 characters",
+     "hint": "got number"
+    },
+    {
+     "path": "$.quote",
+     "code": "length",
+     "message": "must be at most 4000 characters"
+    },
+    {
+     "path": "$.locator",
+     "code": "length",
+     "message": "must be a string of at most 256 characters"
+    },
+    {
+     "path": "$.prefix",
+     "code": "length",
+     "message": "must be a string of at most 400 characters"
+    },
+    {
+     "path": "$.checkedBy",
+     "code": "empty",
+     "message": "must be a non-empty string"
+    }
+   ]
+  }
+ ]
+}

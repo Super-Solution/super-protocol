@@ -69,6 +69,11 @@
       "import": "./dist/chart.js",
       "default": "./dist/chart.js"
     },
+    "./evidence": {
+      "types": "./dist/evidence.d.ts",
+      "import": "./dist/evidence.js",
+      "default": "./dist/evidence.js"
+    },
     "./ref": {
       "types": "./dist/ref.d.ts",
       "import": "./dist/ref.js",

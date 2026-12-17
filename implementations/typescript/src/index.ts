@@ -5,6 +5,7 @@ export * from "./run.js";
 export * from "./editor.js";
 export * from "./chart.js";
 export * from "./ref.js";
+export * from "./evidence.js";
 export * from "./plot.js";
 export * from "./theme.js";
 export * from "./placement.js";

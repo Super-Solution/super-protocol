@@ -53,6 +53,8 @@ licenses**. This repository is that neutral ground:
   answers it with (see [`docs/CARD-REFS.md`](docs/CARD-REFS.md)).
 - **Card placement**: the same card shown inline in a conversation, in a host's side panel or inside a
   document block, drawn by the same mount (see [`docs/CARD-PLACEMENT.md`](docs/CARD-PLACEMENT.md)).
+- **Evidence quotes**: the exact words something rests on, where they were read and whether they are really there, with a pure
+  check that ignores width, spacing and punctuation (see [`docs/EVIDENCE.md`](docs/EVIDENCE.md)).
 - **Card contracts**: the `super-editor.document`, `super-chart.chart` and `super.plot` card kinds,
   the chart annotation spec and the market-data `Datafeed` contract. `super.plot` lets a host show a
   chart from any plotting library without knowing which one (see below).
