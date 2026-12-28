@@ -45,6 +45,9 @@ echo "== go, through the language-neutral runner"
 node scripts/conformance-run-selftest.mjs
 node scripts/conformance-run.mjs --require-all --command "cd implementations/go && go run ./conformance-shim"
 
+echo "== go (agent loop)"
+(cd implementations/go-agent-loop && go vet ./... && test -z "$(gofmt -l .)" && go test ./...)
+
 if [ "${SKIP_RUST:-0}" != "1" ]; then
   echo "== rust (agent loop)"
   (cd implementations/rust-agent-loop && cargo fmt --check && cargo clippy --all-targets --features http -- -D warnings && cargo test --features http)
