@@ -8,6 +8,7 @@ conformance/                 language-neutral test data (protocol.v1.json, the a
 implementations/typescript/  @supersolutions/super-protocol, the reference (types + validators + SSE parser)
 implementations/go/          Go port (standard library only)
 implementations/python/      Python port, package `super-protocol` (standard library only)
+implementations/go-agent-loop/    Go module: the same agent loop, driver and OpenAI Chat Completions provider
 implementations/rust-agent-loop/  Rust crate `super-agent-loop`: the agent loop as a state machine, tool-argument repair, a driver, an OpenAI Chat Completions provider and an HTTP transport (not published)
 scripts/                   conformance generators and the local gate
 ```

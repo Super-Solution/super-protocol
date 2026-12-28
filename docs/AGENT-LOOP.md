@@ -16,6 +16,7 @@ who reads only the Rust or only the TypeScript knows what the other one must do.
 | `scripts/export-tool-repair.mjs`, `conformance/tool-repair.v0.json` | the repair cases: generated from Super Chat's `repair.ts` (`SUPER_CHAT_DIR=... node scripts/export-tool-repair.mjs`) |
 | `implementations/typescript/src/agent-loop/` | the TypeScript reference machine and the whole-stream rules of [RUN-EVENTS](RUN-EVENTS.md) as code |
 | `implementations/rust-agent-loop/` | the Rust crate `super-agent-loop`: the machine, the repair port, a driver, one provider (OpenAI Chat Completions) and an HTTP transport |
+| `implementations/go-agent-loop/` | the Go module: the machine, the repair port, a driver, the same provider and an HTTP transport, held to the same three files |
 | `scripts/agent-loop/replay-scenarios.mjs`, `scripts/export-agent-replay.mjs`, `conformance/agent-loop-replay.v0.json` | the shadow replay (section 10): whole runs from wire bytes, with what Super Chat's `runAgent` did with them. Generated: `SUPER_CHAT_DIR=... node scripts/export-agent-replay.mjs` |
 | Super Chat `packages/core/src/conformance/` | copies of both files, run against the real `runAgent` (events only) |
 
