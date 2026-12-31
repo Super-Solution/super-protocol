@@ -81,9 +81,9 @@
   },
   "protocol.v1.json": {
    "status": "stable",
-   "sha256": "9d974e5de6b4792c2a706706d7419e6efd02fdf36465abefb1ea90b9499325e2",
-   "bytes": 1226595,
-   "cases": 3780,
+   "sha256": "698f731d7d75eaa5e2a6a613db7aebd4ce661fb098bc0136687679fb7e363990",
+   "bytes": 1236846,
+   "cases": 3807,
    "sections": {
     "did_you_mean": 28,
     "mapping": 141,
@@ -105,7 +105,7 @@
     "chat_plugin": 42,
     "inference_message": 98,
     "inference_request": 213,
-    "stream_event": 438,
+    "stream_event": 465,
     "inference_stream_outcome": 20,
     "sse": 437
    }

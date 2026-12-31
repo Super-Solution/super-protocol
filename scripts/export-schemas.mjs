@@ -217,7 +217,7 @@ schemas["stream-event"] = file("stream-event", "Inference stream event", "One ev
     streamEvent("output.tool_call.delta", { index: count, arguments_delta: str }, { id: text, name: { type: "string", pattern: TOOL_NAME } }),
     streamEvent("output.tool_call.completed", { index: count, id: text, name: { type: "string", pattern: TOOL_NAME }, arguments: str }),
     streamEvent("request.completed", { execution_status: oneOf(EXECUTION_STATUSES), billing_status: text }, { finish_reason: oneOf(INFERENCE_FINISH_REASONS), usage: ref("inferenceUsage") }),
-    streamEvent("request.failed", {}, { execution_status: oneOf(EXECUTION_STATUSES), billing_status: text, error: shape({ code: text }), usage: ref("inferenceUsage") }),
+    streamEvent("request.failed", {}, { execution_status: oneOf(EXECUTION_STATUSES), billing_status: text, error: shape({ code: text }, { message: text, hint: text }), usage: ref("inferenceUsage") }),
     streamEvent("request.replayed"),
   ],
   $defs: { meters, inferenceUsage },
