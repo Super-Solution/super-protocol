@@ -13,6 +13,25 @@ implementations/rust-agent-loop/  Rust crate `super-agent-loop`: the agent loop 
 scripts/                   conformance generators and the local gate
 ```
 
+## Install
+
+```sh
+npm install @supersolutions/super-protocol
+```
+
+```ts
+import { validateInferenceRequest } from "@supersolutions/super-protocol/router";
+
+const issues = validateInferenceRequest({
+  service: "chat",
+  customer_id: "customer_demo",
+  messages: [{ role: "user", content: "Hello" }],
+});
+for (const issue of issues) console.log(issue.path, issue.code, issue.message, issue.hint ?? "");
+```
+
+An empty list means it is valid. Every validator works this way. Agents: see [llms.txt](llms.txt).
+
 ## What it is for
 
 A host (super-chat) must be able to load a plugin (super-editor, super-chart, a third party's) and

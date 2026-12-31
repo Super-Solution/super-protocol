@@ -1,0 +1,37 @@
+# Super Protocol
+
+> The shared contract of the Super Solution libs: plugin manifest and chat plugin, inference request and stream
+> events, run events, cards, host theme. Types and validators with no dependencies, the same in TypeScript, Go and
+> Python. Apache-2.0.
+
+```sh
+npm install @supersolutions/super-protocol
+```
+
+```ts
+import { validateInferenceRequest } from "@supersolutions/super-protocol/router";
+
+const issues = validateInferenceRequest({
+  service: "chat",
+  customer_id: "customer_demo",
+  messages: [{ role: "user", content: "Hello" }],
+});
+console.log(issues); // [] when valid
+```
+
+## When a validator returns issues
+
+It returns every problem at once as `{ path, code, message, hint? }`. `code` is one of a closed set
+(`docs/ISSUES.md`). Fix each `path`, using `hint`, and validate again.
+
+## Pick a subpath
+
+`/plugin`, `/chat`, `/router`, `/run`, `/placement`, `/plot`, `/theme`, `/ref`, `/editor`, `/chart`. The root
+re-exports all of them.
+
+## More
+
+- `schemas/*.schema.json`: JSON Schema, for languages with no port here.
+- `conformance/`: test data every implementation must reproduce; `scripts/conformance-run.mjs` runs it against
+  a program in any language.
+- `AGENTS.md`: how to change this repository.
