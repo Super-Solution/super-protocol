@@ -3,7 +3,7 @@
 **Status: draft, 2026-11-25.** A language-neutral description of what one agent turn *decides*, and two files of
 transcripts that any implementation can be run against: `conformance/agent-loop.v0.json` (the loop) and
 `conformance/tool-repair.v0.json` (what to do with malformed tool arguments). Not published: the TypeScript machine
-is not exported from `@supersolutions/super-protocol`, the Rust crate has `publish = false`, and the shapes may
+is not exported from `@supersolutions/super-protocol`, the Rust crate is `super-agent-loop` 0.1.0, and the shapes may
 still change. Nothing in `protocol.v1.json` depends on this page.
 
 It exists so that Super Chat's TypeScript `runAgent` and a Rust loop can be shown to agree (section 10 shows it on whole runs, not only on decisions), and so that a person
