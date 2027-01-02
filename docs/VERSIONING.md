@@ -7,7 +7,7 @@ have to read a lockfile to learn what the other side assumed.
 ```ts
 import { PROTOCOL_VERSION, PROTOCOL_FEATURES, compareProtocolVersions } from "@supersolutions/super-protocol/version";
 
-PROTOCOL_VERSION; // "0.7"
+PROTOCOL_VERSION; // "0.8"
 PROTOCOL_FEATURES.includes("run@0.4"); // true: this build knows the run events
 compareProtocolVersions(manifest.protocol, "0.4"); // 1, 0, -1, or null when it is not a version
 ```

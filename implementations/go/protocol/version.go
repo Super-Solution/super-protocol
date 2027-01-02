@@ -12,7 +12,7 @@ import (
 // numbers with no sign, no leading zero and at most nine digits each.
 
 // ProtocolVersion is the protocol version this port implements.
-const ProtocolVersion = "0.7"
+const ProtocolVersion = "0.8"
 
 // ProtocolFeatures is what this port implements, one "name@major.minor" per feature, where the version is the protocol
 // version the feature first appeared in.
