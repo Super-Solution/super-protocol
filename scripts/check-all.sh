@@ -9,6 +9,7 @@ cd "$(dirname "$0")/.."
 echo "== typescript"
 pnpm install --frozen-lockfile
 pnpm build
+node scripts/check-readme-imports.mjs
 pnpm typecheck
 pnpm test
 

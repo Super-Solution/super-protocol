@@ -354,6 +354,11 @@ func ValidateStreamEvent(value any) []Issue {
 				c.object("error", e)
 			} else {
 				c.text("error.code", field(e, "code"))
+				for _, key := range []string{"message", "hint"} {
+					if v := field(e, key); !isUndefined(v) {
+						c.text("error."+key, v)
+					}
+				}
 			}
 		}
 		if v := ev("usage"); !isUndefined(v) {

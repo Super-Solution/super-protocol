@@ -1466,7 +1466,8 @@ const streamEvents = [
   { type: "output.tool_call.delta", request_id: "req_1", sequence: 2, index: 0, id: "call_1", name: "search", arguments_delta: '{"q"' },
   { type: "output.tool_call.completed", request_id: "req_1", sequence: 3, index: 0, id: "call_1", name: "search", arguments: '{"q":"x"}' },
   { type: "request.completed", request_id: "req_1", sequence: 4, execution_status: "succeeded", billing_status: "billed", finish_reason: "tool_calls", usage: sUsage },
-  { type: "request.failed", request_id: "req_1", sequence: 5, execution_status: "failed", billing_status: "released", error: { code: "upstream_unavailable" }, usage: { status: "none" } },
+  { type: "request.failed", request_id: "req_1", sequence: 5, execution_status: "failed", billing_status: "released", error: { code: "upstream_unavailable", message: "The provider is not reachable.", hint: "Retry later with the same Idempotency-Key." }, usage: { status: "none" } },
+  { type: "request.failed", request_id: "req_1", sequence: 5, error: { code: "upstream_unavailable" } },
   { type: "request.replayed", request_id: "req_1", sequence: 6 },
 ];
 const streamValues = [...streamEvents];

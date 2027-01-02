@@ -85,7 +85,7 @@ export type StreamEvent =
   /** A whole tool call. Sent only after the model finished normally, so a cut-off call is never reported as complete. */
   | { type: "output.tool_call.completed"; request_id: string; sequence: number; index: number; id: string; name: string; arguments: string }
   | { type: "request.completed"; request_id: string; sequence: number; execution_status: ExecutionStatus; billing_status: string; finish_reason?: InferenceFinishReason; usage?: InferenceUsage }
-  | { type: "request.failed"; request_id: string; sequence: number; execution_status?: ExecutionStatus; billing_status?: string; error?: { code: string }; usage?: InferenceUsage }
+  | { type: "request.failed"; request_id: string; sequence: number; execution_status?: ExecutionStatus; billing_status?: string; error?: { code: string; message?: string; hint?: string }; usage?: InferenceUsage }
   | { type: "request.replayed"; request_id: string; sequence: number };
 
 export interface InferenceResult {
@@ -406,7 +406,11 @@ export function validateStreamEvent(value: unknown): Issue[] {
       if (e.billing_status !== undefined) text(add, "billing_status", e.billing_status);
       if (e.error !== undefined) {
         if (!isObject(e.error)) obj(add, "error", e.error);
-        else text(add, "error.code", e.error.code);
+        else {
+          text(add, "error.code", e.error.code);
+          if (e.error.message !== undefined) text(add, "error.message", e.error.message);
+          if (e.error.hint !== undefined) text(add, "error.hint", e.error.hint);
+        }
       }
       if (e.usage !== undefined) inferenceUsage(add, "usage", e.usage);
       break;

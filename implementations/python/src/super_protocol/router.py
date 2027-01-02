@@ -274,6 +274,9 @@ def validate_stream_event(value: Any) -> list[Issue]:
                 c.object("error", field("error"))
             else:
                 c.text("error.code", get(field("error"), "code"))
+                for key in ("message", "hint"):
+                    if key in field("error"):
+                        c.text(f"error.{key}", get(field("error"), key))
         if has("usage"):
             c.usage("usage", field("usage"))
     return c.issues
