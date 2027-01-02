@@ -8,7 +8,7 @@
  */
 
 /** The protocol version this package implements: the shapes, validators and conformance data it ships. */
-export const PROTOCOL_VERSION = "0.7";
+export const PROTOCOL_VERSION = "0.8";
 
 /**
  * What this package implements, one `name@major.minor` per feature, where the version is the protocol version the

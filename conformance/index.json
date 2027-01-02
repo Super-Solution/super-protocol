@@ -81,7 +81,7 @@
   },
   "protocol.v1.json": {
    "status": "stable",
-   "sha256": "698f731d7d75eaa5e2a6a613db7aebd4ce661fb098bc0136687679fb7e363990",
+   "sha256": "968800bef5f847c386f6eeea2818f28f14dca6474e00ecae6d3dbdbb444a368e",
    "bytes": 1236846,
    "cases": 3807,
    "sections": {
